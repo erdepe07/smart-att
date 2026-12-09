@@ -1,0 +1,162 @@
+:root{
+  --blue-50:#eff6ff;--blue-100:#dbeafe;--blue-200:#bfdbfe;--blue-500:#3b82f6;--blue-600:#2563eb;--blue-700:#1d4ed8;--blue-900:#1e3a8a;
+  --ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bad:#b42318;--bad-bg:#fef3f2;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body.login-page{
+  margin:0;min-height:100vh;color:var(--ink);position:relative;overflow-x:hidden;
+  font:15px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(135deg,#f5f9ff 0%,#eaf2ff 55%,#f7faff 100%);
+}
+
+/* dekorasi latar */
+.bg-deco{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bg-deco i{position:absolute;display:block}
+.bg-deco .ring{width:150px;height:150px;border-radius:50%;border:22px solid var(--blue-100);top:-40px;right:6%}
+.bg-deco .dot-a{width:18px;height:18px;border-radius:50%;background:var(--blue-200);top:12%;left:46%}
+.bg-deco .dot-b{width:26px;height:26px;border-radius:50%;background:var(--blue-100);bottom:10%;right:14%}
+.bg-deco .bars{left:6%;top:14%;display:flex;gap:10px;align-items:flex-end}
+.bg-deco .bars b{display:block;width:26px;border-radius:6px 6px 0 0;background:var(--blue-100)}
+.bg-deco .bars b:nth-child(1){height:46px}.bg-deco .bars b:nth-child(2){height:78px}
+.bg-deco .bars b:nth-child(3){height:112px}.bg-deco .bars b:nth-child(4){height:150px}
+.bg-deco .block{width:110px;height:130px;border-radius:14px;background:var(--blue-100);left:4%;bottom:6%;opacity:.7}
+.bg-deco .plus{right:30%;bottom:6%;width:46px;height:46px}
+.bg-deco .plus:before,.bg-deco .plus:after{content:"";position:absolute;background:var(--blue-200);border-radius:3px}
+.bg-deco .plus:before{left:20px;top:0;width:6px;height:46px}
+.bg-deco .plus:after{top:20px;left:0;height:6px;width:46px}
+
+.login-shell{
+  position:relative;z-index:1;min-height:calc(100vh - 56px);max-width:1200px;margin:0 auto;padding:32px 24px;
+  display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;
+}
+
+/* kolom kiri */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,var(--blue-500),var(--blue-700));box-shadow:0 8px 20px rgba(37,99,235,.32)
+}
+.logo-mark svg{width:26px;height:26px}
+.logo-name{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--blue-900)}
+.hero h1{margin:0;font-size:32px;line-height:1.2;letter-spacing:-.02em;font-weight:800;max-width:460px}
+.hero h1 span{color:var(--blue-600)}
+
+.stage{position:relative;width:min(100%,500px);height:370px;display:grid;place-items:center}
+.stage:before{
+  content:"";position:absolute;inset:18px 30px;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,var(--blue-100),rgba(219,234,254,0) 70%)
+}
+.phone{
+  position:relative;width:224px;padding:16px 14px 18px;border-radius:34px;background:#fff;
+  border:1px solid var(--line);box-shadow:0 24px 50px rgba(30,58,138,.18);
+  display:flex;flex-direction:column;align-items:center;gap:8px;animation:float 5s ease-in-out infinite
+}
+.phone .notch{width:56px;height:6px;border-radius:99px;background:var(--blue-100)}
+.phone .label{font-size:11px;font-weight:700;color:var(--blue-600);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.clock{width:150px;height:150px;display:block}
+.clock .face{fill:#fff;stroke:var(--blue-200);stroke-width:4}
+.clock .tick{stroke:var(--blue-200);stroke-width:3;stroke-linecap:round}
+.clock .tick.major{stroke:var(--blue-500);stroke-width:4}
+.clock .h,.clock .m{stroke:var(--blue-900);stroke-linecap:round}
+.clock .h{stroke-width:6}.clock .m{stroke-width:4.5}
+.clock .s{stroke:var(--blue-500);stroke-width:2.4;stroke-linecap:round}
+.clock .pin{fill:var(--blue-600);stroke:#fff;stroke-width:2}
+.digital{white-space:nowrap;font-size:24px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--blue-900);line-height:1.1}
+.digital small{font-size:12px;font-weight:700;color:var(--blue-600);letter-spacing:.04em}
+.date{white-space:nowrap;font-size:12px;color:var(--muted)}
+.pill{
+  margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;
+  background:#e8f8ef;color:#067647;font-size:12px;font-weight:700
+}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#12b76a}
+
+.chip{
+  position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px;
+  box-shadow:0 10px 24px rgba(30,58,138,.12);font-size:12px;font-weight:700;color:var(--blue-900);
+  display:flex;align-items:center;gap:8px;animation:float 6s ease-in-out infinite
+}
+.chip small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.chip .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--blue-50);color:var(--blue-600)}
+.chip .ic svg{width:16px;height:16px}
+.chip.c1{left:0;top:64px;animation-delay:-1.5s}
+.chip.c2{right:0;bottom:70px;animation-delay:-3s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.note{
+  max-width:440px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+  box-shadow:0 8px 24px rgba(30,58,138,.07);text-align:left;font-size:13.5px;color:#334155
+}
+.note b{display:block;color:var(--blue-900);margin-bottom:2px}
+
+/* kolom kanan */
+.panel{
+  width:100%;max-width:440px;justify-self:center;background:#fff;border:1px solid var(--line);
+  border-radius:22px;padding:40px 36px 34px;box-shadow:0 24px 60px rgba(30,58,138,.12)
+}
+.panel .logo-mark{margin:0 auto 14px}
+.panel h2{margin:0;text-align:center;font-size:23px;letter-spacing:-.01em;font-weight:800}
+.panel .sub{margin:6px 0 24px;text-align:center;color:var(--muted);font-size:14px}
+.alert{background:var(--bad-bg);color:var(--bad);padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px}
+label{display:block;margin:16px 0 7px;font-size:13px;font-weight:600}
+.field{position:relative}
+.field input{
+  width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
+  font:inherit;transition:border-color .15s,box-shadow .15s
+}
+.field input:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 4px rgba(59,130,246,.18)}
+.field.has-toggle input{padding-right:46px}
+.toggle{
+  position:absolute;top:50%;right:6px;transform:translateY(-50%);width:36px;height:36px;margin:0;padding:0;
+  border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center
+}
+.toggle:hover{color:var(--blue-600);background:var(--blue-50)}
+.toggle:focus-visible{outline:2px solid var(--blue-500)}
+.toggle svg{width:20px;height:20px}
+.toggle .off{display:none}
+.toggle[aria-pressed="true"] .on{display:none}
+.toggle[aria-pressed="true"] .off{display:block}
+.submit{
+  width:100%;margin-top:24px;padding:13px;border:0;border-radius:10px;color:#fff;font:inherit;font-weight:700;cursor:pointer;
+  background:linear-gradient(135deg,var(--blue-500),var(--blue-700));box-shadow:0 10px 22px rgba(37,99,235,.3);
+  transition:transform .12s,box-shadow .12s,filter .12s
+}
+.submit:hover{filter:brightness(1.05);box-shadow:0 12px 26px rgba(37,99,235,.36)}
+.submit:active{transform:translateY(1px)}
+.submit:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.hint{margin:18px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
+.foot{position:relative;z-index:1;padding:12px 16px 20px;text-align:center;font-size:12px;color:var(--muted)}
+
+@media (max-width:920px){
+  .login-shell{grid-template-columns:1fr;gap:20px;padding:24px 16px 16px;min-height:0}
+  .hero{order:2}.panel{order:1}
+  .hero h1{font-size:24px}
+  .stage{height:330px}
+  .bg-deco .bars,.bg-deco .block{display:none}
+}
+@media (max-width:480px){
+  .panel{padding:30px 22px 26px}
+  .note{display:none}
+  .chip{display:none}
+  .stage{height:340px}
+}
+@media (prefers-reduced-motion:reduce){.phone,.chip{animation:none}}
+
+/* logo Smart Att */
+.brand-img{width:46px;height:46px;border-radius:14px;display:block;box-shadow:0 8px 20px rgba(13,21,42,.25)}
+.brand-img.lg{width:68px;height:68px;border-radius:19px;margin:0 auto 14px}
+.logo-name em{font-style:normal;background:linear-gradient(90deg,#06b6d4,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* unduh APK */
+.apk-wrap{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:10px}
+.apk-label{text-align:center;font-size:12.5px;color:var(--muted)}
+.apk-btn{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--blue-200);border-radius:12px;background:var(--blue-50);color:var(--blue-900);text-decoration:none;transition:background .15s,border-color .15s,transform .12s}
+a.apk-btn:hover{background:var(--blue-100);border-color:var(--blue-500)}
+a.apk-btn:active{transform:translateY(1px)}
+.apk-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(135deg,#06b6d4,#2563eb)}
+.apk-ic svg{width:20px;height:20px}
+.apk-txt b{display:block;font-size:14px;line-height:1.25}
+.apk-txt small{color:var(--muted);font-size:12px}
+.apk-btn.off{opacity:.65;cursor:not-allowed;background:#f1f5f9;border-color:var(--line)}
+.apk-btn.off .apk-ic{background:#94a3b8}

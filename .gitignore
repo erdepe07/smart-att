@@ -1,0 +1,11 @@
+# kredensial & file lokal
+config/database.php
+*.env
+
+# APK dan file unggahan
+admin/downloads/*.apk
+uploads/
+
+# sistem
+.DS_Store
+Thumbs.db
