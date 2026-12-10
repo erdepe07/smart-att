@@ -15,6 +15,7 @@ function icon(string $name): string {
         'download' => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
         'edit'     => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
         'x'        => '<path d="M18 6L6 18M6 6l12 12"/>',
+        'timer'    => '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6M12 2v3"/>',
     ];
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';
 }
@@ -38,6 +39,7 @@ function page_start(string $title, string $active): void {
         ['absensi',   'Absensi',   'clock',    'absensi'],
         ['karyawan',  'Karyawan',  'users',    'karyawan'],
         ['lokasi',    'Lokasi',    'pin',      'lokasi'],
+        ['jam-kerja', 'Jam Kerja', 'timer',    'jamkerja'],
         ['cuti',      'Cuti',      'calendar', 'cuti'],
         ['slip-gaji', 'Slip Gaji', 'wallet',   'slip'],
     ];
