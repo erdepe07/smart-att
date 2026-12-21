@@ -38,7 +38,13 @@ function sendJson(int $statusCode, array $payload): void {
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    header('Allow: POST, OPTIONS');
+    sendJson(204, []);
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST, OPTIONS');
     sendJson(405, ['success' => false, 'message' => 'Method not allowed']);
 }
 
@@ -130,9 +136,18 @@ if ($rawFoto !== '') {
 
 $fotoUrl = null;
 if ($normalizedFoto !== null) {
-    $fotoUrl = preg_match('#^https?://#i', $normalizedFoto)
-        ? $normalizedFoto
-        : 'https://embagroup-it.com/' . ltrim($normalizedFoto, '/');
+    if (preg_match('#^https?://#i', $normalizedFoto)) {
+        $fotoUrl = $normalizedFoto;
+    } else {
+        $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string)$_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')
+            ? 'https'
+            : 'http';
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $fotoUrl = $host !== ''
+            ? $scheme . '://' . $host . '/' . ltrim($normalizedFoto, '/')
+            : '/' . ltrim($normalizedFoto, '/');
+    }
 }
 
 sendJson(200, [
