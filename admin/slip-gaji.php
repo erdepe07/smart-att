@@ -8,6 +8,9 @@ if (!$payOpts) $payOpts = ['pending', 'paid'];
 $payVals = enum_values($conn, 'payslips', 'payment_status');
 $paidPay = enum_pick($payVals, 'paid', 'paid');
 $pendPay = enum_pick($payVals, 'pending', 'pend');
+if ($pendPay === null) {
+    foreach ($payOpts as $o) { if ($o !== $paidPay) { $pendPay = $o; break; } }
+}
 
 function money_in(string $k): float {
     return max(0, (float)($_POST[$k] ?? 0));
@@ -48,16 +51,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $paidAt = $isPaid ? date('Y-m-d H:i:s') : null;
             if ($id === 0) {
                 db_exec($conn,
-                    "INSERT INTO payslips (employee_id, period_year, period_month, basic_salary, allowances, overtime_pay, deductions, net_salary, payment_status, paid_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    'iiidddddss', [$emp, $year, $month, $basic, $allow, $ot, $ded, $net, $stat, $paidAt]);
+                    "INSERT INTO payslips (employee_id, period_year, period_month, basic_salary, allowances, overtime_pay, deductions, payment_status, paid_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    'iiiddddss', [$emp, $year, $month, $basic, $allow, $ot, $ded, $stat, $paidAt]);
                 flash('success', 'Slip gaji berhasil dibuat.');
             } else {
                 db_exec($conn,
-                    "UPDATE payslips SET employee_id=?, period_year=?, period_month=?, basic_salary=?, allowances=?, overtime_pay=?, deductions=?, net_salary=?, payment_status=?,
+                    "UPDATE payslips SET employee_id=?, period_year=?, period_month=?, basic_salary=?, allowances=?, overtime_pay=?, deductions=?, payment_status=?,
                             paid_at = CASE WHEN ? = 1 THEN COALESCE(paid_at, ?) ELSE NULL END
                      WHERE id=?",
-                    'iiidddddsisi', [$emp, $year, $month, $basic, $allow, $ot, $ded, $net, $stat, $isPaid ? 1 : 0, date('Y-m-d H:i:s'), $id]);
+                    'iiiddddsisi', [$emp, $year, $month, $basic, $allow, $ot, $ded, $stat, $isPaid ? 1 : 0, date('Y-m-d H:i:s'), $id]);
                 flash('success', 'Slip gaji berhasil diperbarui.');
             }
         } elseif ($action === 'markpaid') {
@@ -77,8 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('error', 'Periode tidak valid.');
             } else {
                 $n = db_exec($conn,
-                    "INSERT INTO payslips (employee_id, period_year, period_month, basic_salary, allowances, overtime_pay, deductions, net_salary, payment_status)
-                     SELECT e.id, ?, ?, e.base_salary, 0, 0, 0, e.base_salary, ? FROM employees e
+                    "INSERT INTO payslips (employee_id, period_year, period_month, basic_salary, allowances, overtime_pay, deductions, payment_status)
+                     SELECT e.id, ?, ?, e.base_salary, 0, 0, 0, ? FROM employees e
                      WHERE e.is_active = 1 AND NOT EXISTS (
                         SELECT 1 FROM payslips p WHERE p.employee_id = e.id AND p.period_year = ? AND p.period_month = ?)",
                     'iisii', [$year, $month, $pendPay, $year, $month]);
@@ -281,6 +284,7 @@ $js = <<<JS
         f('f-ot').value = d.overtime_pay || 0;
         f('f-ded').value = d.deductions || 0;
         f('f-stat').value = d.payment_status || $pendJson;
+        if (!f('f-stat').value && f('f-stat').options.length) { f('f-stat').selectedIndex = 0; }
         calc();
         dlg.showModal();
     }

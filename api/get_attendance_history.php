@@ -103,12 +103,12 @@ if (!in_array($typeFilter, ['all', 'clock_in', 'clock_out'], true)) {
     $typeFilter = 'all';
 }
 
-$limit = isset($_REQUEST['limit']) ? (int)$_REQUEST['limit'] : 60;
+$limit = isset($_REQUEST['limit']) ? (int)$_REQUEST['limit'] : 120;
 if ($limit <= 0) {
-    $limit = 60;
+    $limit = 120;
 }
-if ($limit > 200) {
-    $limit = 200;
+if ($limit > 300) {
+    $limit = 300;
 }
 
 // Ambil info tipe karyawan dari tabel employees jika tersedia
@@ -227,20 +227,61 @@ $sql = "
         status
     FROM attendance_logs
     {$whereSql}
-    ORDER BY recorded_at DESC
-    LIMIT ?
+    ORDER BY recorded_at ASC, id ASC
 ";
 
 if ($typeFilter !== 'all') {
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("isssi", $employeeId, $startDate, $endDate, $typeFilter, $limit);
+    $stmt->bind_param("isss", $employeeId, $startDate, $endDate, $typeFilter);
 } else {
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("issi", $employeeId, $startDate, $endDate, $limit);
+    $stmt->bind_param("iss", $employeeId, $startDate, $endDate);
 }
 
 $stmt->execute();
 $res = $stmt->get_result();
+
+// Karena diurutkan ASC (terawal -> terakhir):
+// - Untuk clock_in: simpan yang pertama kali muncul per tanggal (jam paling awal)
+// - Untuk clock_out: timpa terus hingga record terakhir per tanggal (jam paling akhir)
+$earliestClockInByDate = [];
+$latestClockOutByDate = [];
+
+while ($r = $res->fetch_assoc()) {
+    $attType = ($r['attendance_type'] ?? 'clock_in') === 'clock_out' ? 'clock_out' : 'clock_in';
+    $recordedAtStr = (string)($r['recorded_at'] ?? '');
+    $attDateStr = !empty($r['attendance_date'])
+        ? (string)$r['attendance_date']
+        : substr($recordedAtStr, 0, 10);
+
+    if ($attType === 'clock_in') {
+        if (!isset($earliestClockInByDate[$attDateStr])) {
+            $earliestClockInByDate[$attDateStr] = $r;
+        }
+    } else {
+        $latestClockOutByDate[$attDateStr] = $r;
+    }
+}
+
+$selectedRows = [];
+foreach ($earliestClockInByDate as $r) {
+    $selectedRows[] = $r;
+}
+foreach ($latestClockOutByDate as $r) {
+    $selectedRows[] = $r;
+}
+
+usort($selectedRows, function (array $a, array $b): int {
+    $cmp = strcmp((string)($b['recorded_at'] ?? ''), (string)($a['recorded_at'] ?? ''));
+    if ($cmp !== 0) {
+        return $cmp;
+    }
+    return ((int)($b['id'] ?? 0)) <=> ((int)($a['id'] ?? 0));
+});
+
+if (count($selectedRows) > $limit) {
+    $selectedRows = array_slice($selectedRows, 0, $limit);
+}
 
 $schedSeconds = strtotime('1970-01-01 ' . $scheduledClockIn);
 $cutoffSeconds = $schedSeconds + ($toleranceMinutes * 60);
@@ -252,7 +293,7 @@ $totalLateMinutes = 0;
 $clockInCount = 0;
 $clockOutCount = 0;
 
-while ($r = $res->fetch_assoc()) {
+foreach ($selectedRows as $r) {
     $attType = ($r['attendance_type'] ?? 'clock_in') === 'clock_out' ? 'clock_out' : 'clock_in';
     $timeOnly = normalizeTimeString((string)($r['time_only'] ?? '00:00:00'));
     $timeShort = substr($timeOnly, 0, 5);

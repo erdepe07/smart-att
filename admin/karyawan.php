@@ -11,22 +11,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     try {
         if ($action === 'save') {
-            $id    = (int)($_POST['id'] ?? 0);
-            $code  = trim((string)($_POST['employee_code'] ?? ''));
-            $name  = trim((string)($_POST['full_name'] ?? ''));
-            $email = trim((string)($_POST['email'] ?? ''));
-            $dept  = trim((string)($_POST['department'] ?? ''));
-            $pos   = trim((string)($_POST['position'] ?? ''));
-            $type  = (string)($_POST['employee_type'] ?? 'back_office');
-            $sal   = max(0, (float)($_POST['base_salary'] ?? 0));
-            $act   = isset($_POST['is_active']) ? 1 : 0;
-            $pass  = (string)($_POST['password'] ?? '');
+            $id        = (int)($_POST['id'] ?? 0);
+            $code      = trim((string)($_POST['employee_code'] ?? ''));
+            $name      = trim((string)($_POST['full_name'] ?? ''));
+            $email     = trim((string)($_POST['email'] ?? ''));
+            $dept      = trim((string)($_POST['department'] ?? ''));
+            $pos       = trim((string)($_POST['position'] ?? ''));
+            $managerId = (isset($_POST['manager_id']) && $_POST['manager_id'] !== '') ? (int)$_POST['manager_id'] : null;
+            $type      = (string)($_POST['employee_type'] ?? 'back_office');
+            $sal       = max(0, (float)($_POST['base_salary'] ?? 0));
+            $act       = isset($_POST['is_active']) ? 1 : 0;
+            $pass      = (string)($_POST['password'] ?? '');
 
             $err = [];
             if ($code === '') $err[] = 'Kode karyawan wajib diisi.';
             if ($name === '') $err[] = 'Nama wajib diisi.';
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $err[] = 'Format email tidak valid.';
             if (!in_array($type, $typeOpts, true)) $err[] = 'Tipe karyawan tidak valid.';
+            if ($id > 0 && $managerId !== null && $managerId === $id) $err[] = 'Atasan tidak boleh sama dengan karyawan itu sendiri.';
+            if ($managerId !== null) {
+                $mgrExists = db_val($conn, "SELECT id FROM employees WHERE id = ? LIMIT 1", 'i', [$managerId]);
+                if (!$mgrExists) $err[] = 'Atasan yang dipilih tidak ditemukan.';
+            }
             if ($id === 0 && strlen($pass) < 6) $err[] = 'Password minimal 6 karakter.';
             if ($id > 0 && $pass !== '' && strlen($pass) < 6) $err[] = 'Password baru minimal 6 karakter.';
             if ($id === (int)$me['employee_id'] && $act === 0) $err[] = 'Anda tidak bisa menonaktifkan akun sendiri.';
@@ -42,19 +48,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($id === 0) {
                 db_exec($conn,
-                    "INSERT INTO employees (employee_code, full_name, email, foto_profile, password, department, position, employee_type, base_salary, is_active)
-                     VALUES (?, ?, ?, '', ?, ?, ?, ?, ?, ?)",
-                    'sssssssdi', [$code, $name, $email, password_hash($pass, PASSWORD_DEFAULT), $dept, $pos, $type, $sal, $act]);
+                    "INSERT INTO employees (employee_code, full_name, email, foto_profile, password, department, position, manager_id, employee_type, base_salary, is_active)
+                     VALUES (?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?)",
+                    'ssssssisdi', [$code, $name, $email, password_hash($pass, PASSWORD_DEFAULT), $dept, $pos, $managerId, $type, $sal, $act]);
                 flash('success', 'Karyawan ' . $name . ' berhasil ditambahkan.');
             } elseif ($pass !== '') {
                 db_exec($conn,
-                    "UPDATE employees SET employee_code=?, full_name=?, email=?, department=?, position=?, employee_type=?, base_salary=?, is_active=?, password=? WHERE id=?",
-                    'ssssssdisi', [$code, $name, $email, $dept, $pos, $type, $sal, $act, password_hash($pass, PASSWORD_DEFAULT), $id]);
+                    "UPDATE employees SET employee_code=?, full_name=?, email=?, department=?, position=?, manager_id=?, employee_type=?, base_salary=?, is_active=?, password=? WHERE id=?",
+                    'sssssisdisi', [$code, $name, $email, $dept, $pos, $managerId, $type, $sal, $act, password_hash($pass, PASSWORD_DEFAULT), $id]);
                 flash('success', 'Data dan password ' . $name . ' berhasil diperbarui.');
             } else {
                 db_exec($conn,
-                    "UPDATE employees SET employee_code=?, full_name=?, email=?, department=?, position=?, employee_type=?, base_salary=?, is_active=? WHERE id=?",
-                    'ssssssdii', [$code, $name, $email, $dept, $pos, $type, $sal, $act, $id]);
+                    "UPDATE employees SET employee_code=?, full_name=?, email=?, department=?, position=?, manager_id=?, employee_type=?, base_salary=?, is_active=? WHERE id=?",
+                    'sssssisdii', [$code, $name, $email, $dept, $pos, $managerId, $type, $sal, $act, $id]);
                 flash('success', 'Data ' . $name . ' berhasil diperbarui.');
             }
         } elseif ($action === 'toggle') {
@@ -94,16 +100,32 @@ $page = min($page, max(1, (int)ceil($total / $per)));
 $offset = ($page - 1) * $per;
 $rows = db_all($conn,
     "SELECT e.id, e.employee_code, e.full_name, e.email, e.foto_profile, e.department, e.position,
+            e.manager_id, m.full_name AS manager_name, m.position AS manager_position,
             e.employee_type, e.base_salary, e.is_active,
             (SELECT MAX(a.recorded_at) FROM attendance_logs a WHERE a.employee_id = e.id) AS last_att
-     FROM employees e WHERE $W ORDER BY e.full_name LIMIT $per OFFSET $offset", $types, $params);
+     FROM employees e
+     LEFT JOIN employees m ON m.id = e.manager_id
+     WHERE $W ORDER BY e.full_name LIMIT $per OFFSET $offset", $types, $params);
 $depts = db_all($conn, "SELECT DISTINCT department FROM employees WHERE department <> '' ORDER BY department");
+$managers = db_all($conn, "SELECT id, employee_code, full_name, position, department, is_active FROM employees ORDER BY full_name");
 
 $old = $_SESSION['old_emp'] ?? null;
 unset($_SESSION['old_emp']);
 
 page_start('Karyawan', 'karyawan');
 ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+<style>
+#dlg .select2-container { width: 100% !important; }
+#dlg .select2-container .select2-selection--single {
+    height: 38px;
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+}
+#dlg .select2-container--default .select2-selection--single .select2-selection__arrow { height: 36px; }
+</style>
 <section class="card">
     <div class="card-head">
         <form method="get" class="filters" style="margin:0">
@@ -126,14 +148,15 @@ page_start('Karyawan', 'karyawan');
     <p class="muted small" style="margin:0 0 10px"><b><?= $total ?></b> karyawan</p>
     <div class="table-wrap">
     <table>
-        <thead><tr><th>Karyawan</th><th>Departemen</th><th>Posisi</th><th>Tipe</th><th class="right">Gaji pokok</th><th>Absen terakhir</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Karyawan</th><th>Departemen</th><th>Posisi</th><th>Atasan</th><th>Tipe</th><th class="right">Gaji pokok</th><th>Absen terakhir</th><th>Status</th><th></th></tr></thead>
         <tbody>
-        <?php if (!$rows): ?><tr><td colspan="8" class="empty">Tidak ada karyawan.</td></tr><?php endif; ?>
+        <?php if (!$rows): ?><tr><td colspan="9" class="empty">Tidak ada karyawan.</td></tr><?php endif; ?>
         <?php foreach ($rows as $r):
             $foto = foto_url($r['foto_profile']);
             $data = [
                 'id' => (int)$r['id'], 'employee_code' => $r['employee_code'], 'full_name' => $r['full_name'],
                 'email' => $r['email'], 'department' => $r['department'], 'position' => $r['position'],
+                'manager_id' => $r['manager_id'] !== null ? (int)$r['manager_id'] : '',
                 'employee_type' => $r['employee_type'], 'base_salary' => (float)$r['base_salary'], 'is_active' => (int)$r['is_active'],
             ];
         ?>
@@ -150,6 +173,13 @@ page_start('Karyawan', 'karyawan');
                 </td>
                 <td><?= e($r['department'] ?: '-') ?></td>
                 <td><?= e($r['position'] ?: '-') ?></td>
+                <td>
+                    <?php if (!empty($r['manager_name'])): ?>
+                        <div><b><?= e($r['manager_name']) ?></b><?php if (!empty($r['manager_position'])): ?><span class="sub"><?= e($r['manager_position']) ?></span><?php endif; ?></div>
+                    <?php else: ?>
+                        <span class="muted">-</span>
+                    <?php endif; ?>
+                </td>
                 <td><?= e(label($r['employee_type'])) ?></td>
                 <td class="right nowrap"><?= e(rupiah($r['base_salary'])) ?></td>
                 <td class="nowrap"><?= $r['last_att'] ? e(tgl_jam($r['last_att'])) : '<span class="muted">Belum pernah</span>' ?></td>
@@ -189,6 +219,15 @@ page_start('Karyawan', 'karyawan');
                 <div class="f"><label for="f-dept">Departemen</label><input type="text" id="f-dept" name="department" list="dept-list" maxlength="100">
                     <datalist id="dept-list"><?php foreach ($depts as $d): ?><option value="<?= e($d['department']) ?>"><?php endforeach; ?></datalist></div>
                 <div class="f"><label for="f-pos">Posisi</label><input type="text" id="f-pos" name="position" maxlength="100"></div>
+                <div class="f full"><label for="f-manager">Atasan (SPV / Manager)</label>
+                    <select id="f-manager" name="manager_id">
+                        <option value="">-- Tidak ada atasan --</option>
+                        <?php foreach ($managers as $m): ?>
+                            <option value="<?= (int)$m['id'] ?>">
+                                <?= e($m['full_name']) ?> (<?= e($m['employee_code']) ?><?= !empty($m['position']) ? ' - ' . e($m['position']) : '' ?><?= (int)$m['is_active'] === 0 ? ', Nonaktif' : '' ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select></div>
                 <div class="f"><label for="f-type">Tipe karyawan</label>
                     <select id="f-type" name="employee_type"><?php foreach ($typeOpts as $o): ?><option value="<?= e($o) ?>"><?= e(label($o)) ?></option><?php endforeach; ?></select></div>
                 <div class="f"><label for="f-sal">Gaji pokok (Rp)</label><input type="number" id="f-sal" name="base_salary" min="0" step="1000" value="0"></div>
@@ -200,12 +239,38 @@ page_start('Karyawan', 'karyawan');
         <div class="dlg-foot"><button type="button" class="btn" data-close>Batal</button><button type="submit" class="btn primary">Simpan</button></div>
     </form>
 </dialog>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <?php
 $oldJson = json_encode($old, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
 $js = <<<JS
 (function () {
     var dlg = document.getElementById('dlg');
     function f(id) { return document.getElementById(id); }
+
+    var hasSelect2 = !!(window.jQuery && jQuery.fn && jQuery.fn.select2);
+    if (hasSelect2) {
+        jQuery('#f-manager').select2({
+            dropdownParent: jQuery('#dlg'),
+            placeholder: '-- Tidak ada atasan --',
+            allowClear: true,
+            width: '100%'
+        });
+    }
+
+    function setManagerOptions(currentId, selectedManagerId) {
+        var sel = f('f-manager');
+        var selfId = String(currentId || '');
+        Array.prototype.forEach.call(sel.options, function (opt) {
+            if (!opt.value) return;
+            opt.disabled = (selfId !== '' && opt.value === selfId);
+        });
+        var val = (selectedManagerId && String(selectedManagerId) !== selfId) ? String(selectedManagerId) : '';
+        sel.value = val;
+        if (hasSelect2) {
+            jQuery('#f-manager').val(val).trigger('change');
+        }
+    }
+
     function fill(d, isNew) {
         f('dlg-title').textContent = isNew ? 'Tambah karyawan' : 'Ubah karyawan';
         f('f-id').value = d.id || 0;
@@ -222,6 +287,7 @@ $js = <<<JS
         f('l-pass').textContent = isNew ? 'Password *' : 'Password baru';
         f('h-pass').textContent = isNew ? 'Minimal 6 karakter.' : 'Kosongkan jika tidak ingin mengubah password.';
         dlg.showModal();
+        setManagerOptions(isNew ? '' : d.id, d.manager_id || '');
     }
     f('btn-add').addEventListener('click', function () { fill({}, true); });
     document.querySelectorAll('[data-edit]').forEach(function (b) {
