@@ -165,7 +165,7 @@ if ($employeeType === 'sales') {
     $typeLabel = $attendanceType === 'clock_out' ? 'Pulang' : 'Masuk';
     $notes     = "Sales Kunjungan {$visitLocationName} ({$typeLabel}) - similarity: {$simPct}%";
 } else {
-    $notes     = "Recorded via Flutter attendance app (similarity: {$simPct}%)";
+    $notes     = "Recorded via Attendance app (similarity: {$simPct}%)";
 }
 
 $status = 'valid';

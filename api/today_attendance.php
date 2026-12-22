@@ -38,6 +38,20 @@ function sendJson(int $statusCode, array $payload): void {
     exit;
 }
 
+function hasColumn(mysqli $conn, string $table, string $column): bool {
+    $stmt = $conn->prepare("
+        SELECT 1
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = ?
+          AND COLUMN_NAME = ?
+        LIMIT 1
+    ");
+    $stmt->bind_param("ss", $table, $column);
+    $stmt->execute();
+    return $stmt->get_result()->num_rows > 0;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJson(405, ['success' => false, 'message' => 'Method not allowed']);
 }
@@ -48,34 +62,57 @@ if ($employeeId <= 0) {
 }
 
 $today = date('Y-m-d');
+$startOfDay = $today . ' 00:00:00';
+$endOfDay   = $today . ' 23:59:59';
+
+$hasAttendanceDate = hasColumn($conn, 'attendance_logs', 'attendance_date');
+$hasStatus         = hasColumn($conn, 'attendance_logs', 'status');
+
+$dateCond = $hasAttendanceDate
+    ? "(attendance_date = ? OR (recorded_at >= ? AND recorded_at <= ?))"
+    : "(recorded_at >= ? AND recorded_at <= ?)";
+
+$statusCond = $hasStatus
+    ? "AND LOWER(TRIM(COALESCE(status, ''))) != 'rejected'"
+    : "";
 
 // 1. Absen masuk paling awal hari ini
-$stmtIn = $conn->prepare("
+$sqlIn = "
     SELECT TIME(recorded_at) AS jam_masuk, notes
     FROM attendance_logs
     WHERE employee_id = ?
-      AND attendance_type = 'clock_in'
-      AND DATE(recorded_at) = ?
-      AND (status IS NULL OR status != 'rejected')
+      AND LOWER(TRIM(attendance_type)) = 'clock_in'
+      AND {$dateCond}
+      {$statusCond}
     ORDER BY recorded_at ASC
     LIMIT 1
-");
-$stmtIn->bind_param("is", $employeeId, $today);
+";
+$stmtIn = $conn->prepare($sqlIn);
+if ($hasAttendanceDate) {
+    $stmtIn->bind_param("isss", $employeeId, $today, $startOfDay, $endOfDay);
+} else {
+    $stmtIn->bind_param("iss", $employeeId, $startOfDay, $endOfDay);
+}
 $stmtIn->execute();
 $rowIn = $stmtIn->get_result()->fetch_assoc();
 
 // 2. Absen pulang paling akhir hari ini
-$stmtOut = $conn->prepare("
+$sqlOut = "
     SELECT TIME(recorded_at) AS jam_pulang, notes
     FROM attendance_logs
     WHERE employee_id = ?
-      AND attendance_type = 'clock_out'
-      AND DATE(recorded_at) = ?
-      AND (status IS NULL OR status != 'rejected')
+      AND LOWER(TRIM(attendance_type)) = 'clock_out'
+      AND {$dateCond}
+      {$statusCond}
     ORDER BY recorded_at DESC
     LIMIT 1
-");
-$stmtOut->bind_param("is", $employeeId, $today);
+";
+$stmtOut = $conn->prepare($sqlOut);
+if ($hasAttendanceDate) {
+    $stmtOut->bind_param("isss", $employeeId, $today, $startOfDay, $endOfDay);
+} else {
+    $stmtOut->bind_param("iss", $employeeId, $startOfDay, $endOfDay);
+}
 $stmtOut->execute();
 $rowOut = $stmtOut->get_result()->fetch_assoc();
 
