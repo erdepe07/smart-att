@@ -34,6 +34,63 @@ function sendJson(int $statusCode, array $payload): void {
     exit;
 }
 
+function resolveAssetBaseUrl(): string {
+    $allowedBases = [
+        'https://embagroup-it.com',
+        'https://embaofficial.com',
+    ];
+
+    $candidate = trim((string)(
+        $_POST['base_url']
+        ?? $_SERVER['HTTP_X_ASSET_BASE_URL']
+        ?? ''
+    ));
+
+    if ($candidate !== '') {
+        $parts = parse_url($candidate);
+        if (is_array($parts) && !empty($parts['scheme']) && !empty($parts['host'])) {
+            $scheme = strtolower((string)$parts['scheme']);
+            $host = strtolower((string)$parts['host']);
+            $port = isset($parts['port']) ? ':' . (int)$parts['port'] : '';
+            $normalized = "{$scheme}://{$host}{$port}";
+
+            if (in_array($normalized, $allowedBases, true)) {
+                return $normalized;
+            }
+        }
+    }
+
+    $isHttps = (
+        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (($_SERVER['SERVER_PORT'] ?? '') == 443)
+    );
+    $scheme = $isHttps ? 'https' : 'http';
+    $host = preg_replace('/[^a-zA-Z0-9\.\-:]/', '', (string)($_SERVER['HTTP_HOST'] ?? ''));
+
+    if ($host !== '') {
+        $currentOrigin = "{$scheme}://{$host}";
+        if (in_array($currentOrigin, $allowedBases, true)) {
+            return $currentOrigin;
+        }
+    }
+
+    return $allowedBases[0];
+}
+
+function resolveUploadPrefix(): string {
+    $rawPrefix = trim((string)(
+        $_POST['path_prefix']
+        ?? getenv('PROFILE_UPLOAD_PREFIX')
+        ?: 'att/uploads/profiles'
+    ));
+    $clean = trim(str_replace('\\', '/', $rawPrefix), '/');
+    if ($clean === '' || str_contains($clean, '..')) {
+        return 'att/uploads/profiles';
+    }
+    return $clean;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJson(405, ['success' => false, 'message' => 'Method not allowed']);
 }
@@ -69,7 +126,8 @@ if (!is_dir($uploadDir)) {
 $ext = $allowedMimes[$mimeType];
 $fileName = 'prof_' . $employeeId . '_' . time() . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
 $fullPath = $uploadDir . '/' . $fileName;
-$relativePath = 'att/uploads/profiles/' . $fileName;
+$prefix = resolveUploadPrefix();
+$relativePath = $prefix . '/' . $fileName;
 
 if (!move_uploaded_file($tmpPath, $fullPath)) {
     sendJson(500, ['success' => false, 'message' => 'Gagal menyimpan file foto profil']);
@@ -100,12 +158,14 @@ if (!empty($oldRow['foto_profile'])) {
     }
 }
 
+$baseUrl = resolveAssetBaseUrl();
+
 sendJson(200, [
     'success' => true,
     'message' => 'Foto profil berhasil diperbarui',
     'data' => [
         'employee_id'  => $employeeId,
         'foto_profile' => $relativePath,
-        'photo_url'    => 'https://embagroup-it.com/' . ltrim($relativePath, '/'),
+        'photo_url'    => $baseUrl . '/' . ltrim($relativePath, '/'),
     ],
 ]);
