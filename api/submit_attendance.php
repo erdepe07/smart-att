@@ -131,7 +131,7 @@ if (!is_dir($uploadDir)) {
 
 $fileName     = 'att_' . $employeeId . '_' . time() . '_' . bin2hex(random_bytes(3)) . '.jpg';
 $fullPath     = $uploadDir . '/' . $fileName;
-$relativePath = 'att/uploads/attendance/' . date('Y/m') . '/' . $fileName;
+$relativePath = 'uploads/attendance/' . date('Y/m') . '/' . $fileName;
 
 if (
     isset($_FILES['photo']) &&
@@ -151,7 +151,7 @@ if (
     $locFileName = 'loc_' . $employeeId . '_' . time() . '_' . bin2hex(random_bytes(3)) . '.jpg';
     $locFullPath = $uploadDir . '/' . $locFileName;
     if (move_uploaded_file($_FILES['location_photo']['tmp_name'], $locFullPath)) {
-        $locationPhotoPath = 'att/uploads/attendance/' . date('Y/m') . '/' . $locFileName;
+        $locationPhotoPath = 'uploads/attendance/' . date('Y/m') . '/' . $locFileName;
     }
 }
 
