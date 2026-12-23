@@ -17,6 +17,8 @@ function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SmartAtt — Absensi Beres dalam hitungan Detik, Payroll Tinggal Klik</title>
+    <link rel="icon" type="image/png" href="admin/assets/favicon.png">
+    <link rel="apple-touch-icon" href="admin/assets/logo-icon.png">
     <meta name="description" content="Sistem presensi karyawan modern berbasis GPS Geolocation, Face Recognition, dan Liveness Detection yang langsung terhubung ke panel admin HR.">
 
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -194,20 +196,7 @@ function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
         <div class="max-w-7xl mx-auto bg-white/85 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-sm px-4 sm:px-6 h-16 flex items-center justify-between">
             <!-- Authentic SmartAtt Logo -->
             <a href="#" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl bg-[#0B172A] flex items-center justify-center shadow-md shadow-blue-950/15 group-hover:scale-105 transition-transform">
-                    <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="smartPinGrad" x1="6" y1="4" x2="30" y2="32" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#38BDF8"/>
-                                <stop offset="50%" stop-color="#2563EB"/>
-                                <stop offset="100%" stop-color="#10B981"/>
-                            </linearGradient>
-                        </defs>
-                        <circle cx="18" cy="15.5" r="10.5" stroke="url(#smartPinGrad)" stroke-width="2" stroke-opacity="0.45"/>
-                        <path d="M18 4C11.9249 4 7 8.92487 7 15C7 22.25 18 32 18 32C18 32 29 22.25 29 15C29 8.92487 24.0751 4 18 4Z" stroke="url(#smartPinGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M13.5 15.2L16.7 18.4L23 12.1" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
+                <img src="admin/assets/logo-icon.png" alt="SmartAtt" class="w-10 h-10 rounded-xl shadow-md shadow-blue-950/15 group-hover:scale-105 transition-transform">
                 <div class="flex items-center gap-2">
                     <span class="font-extrabold text-xl tracking-tight text-ink-950">Smart <span class="text-emerald">Att</span></span>
                 </div>
@@ -966,12 +955,7 @@ function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
     <footer class="bg-white border-t border-slate-200/80 py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-[#0B172A] flex items-center justify-center">
-                    <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
-                        <path d="M18 4C11.9249 4 7 8.92487 7 15C7 22.25 18 32 18 32C18 32 29 22.25 29 15C29 8.92487 24.0751 4 18 4Z" stroke="#38BDF8" stroke-width="2.8"/>
-                        <path d="M13.5 15.2L16.7 18.4L23 12.1" stroke="#34D399" stroke-width="2.8" stroke-linecap="round"/>
-                    </svg>
-                </div>
+                <img src="admin/assets/logo-icon.png" alt="SmartAtt" class="w-8 h-8 rounded-lg">
                 <span class="font-extrabold text-base text-ink-950">Smart <span class="text-emerald">Att</span></span>
                 <span class="text-slate-300">|</span>
                 <span class="text-xs text-ink-600">Portal Presensi & Administrasi Karyawan</span>
