@@ -327,20 +327,7 @@ foreach ($selectedRows as $r) {
     }
 
     $photoPath = trim((string)($r['photo_path'] ?? ''));
-    $photoUrl = null;
-    if ($photoPath !== '') {
-        $photoUrl = preg_match('#^https?://#i', $photoPath)
-            ? $photoPath
-            : 'https://embagroup-it.com/' . ltrim($photoPath, '/');
-    }
-
     $locPhotoPath = trim((string)($r['location_photo_path'] ?? ''));
-    $locPhotoUrl = null;
-    if ($locPhotoPath !== '') {
-        $locPhotoUrl = preg_match('#^https?://#i', $locPhotoPath)
-            ? $locPhotoPath
-            : 'https://embagroup-it.com/' . ltrim($locPhotoPath, '/');
-    }
 
     $visitLoc = trim((string)($r['visit_location_name'] ?? ''));
     $simScore = isset($r['liveness_score']) ? (float)$r['liveness_score'] : null;
@@ -366,8 +353,10 @@ foreach ($selectedRows as $r) {
         'is_within_radius' => isset($r['is_within_radius']) ? ((int)$r['is_within_radius'] === 1) : null,
         'similarity_score' => $simScore,
         'visit_location_name' => $visitLoc !== '' ? $visitLoc : null,
-        'photo_url' => $photoUrl,
-        'location_photo_url' => $locPhotoUrl,
+        'photo_path' => $photoPath !== '' ? $photoPath : null,
+        'location_photo_path' => $locPhotoPath !== '' ? $locPhotoPath : null,
+        'photo_url' => null,
+        'location_photo_url' => null,
         'notes' => (string)($r['notes'] ?? ''),
         'status' => (string)($r['status'] ?? 'valid'),
     ];
