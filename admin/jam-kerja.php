@@ -164,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     } catch (mysqli_sql_exception $ex) {
-        flash('error', 'Gagal memproses: ' . $ex->getMessage()
+        flash('error', 'Gagal memproses: ' . safe_err($ex)
             . ($action === 'install' ? ' Jika akun database tidak punya izin CREATE, jalankan SQL di bawah secara manual.' : ''));
     }
     redirect($back);

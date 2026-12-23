@@ -11,14 +11,12 @@ $error = '';
 $identifier = '';
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 
-// Pembatasan percobaan login (berbasis session + IP)
-$_SESSION['attempts'] = $_SESSION['attempts'] ?? [];
-$now = time();
-$_SESSION['attempts'] = array_values(array_filter(
-    $_SESSION['attempts'],
-    fn($t) => $t > $now - LOGIN_LOCK_SECONDS
-));
-$locked = count($_SESSION['attempts']) >= LOGIN_MAX_ATTEMPTS;
+// Pembatasan percobaan login: disimpan di database (per akun dan per IP),
+// jadi tidak bisa dilewati dengan membuang cookie/session.
+$locked = false;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $locked = login_is_locked($conn, trim((string)($_POST['identifier'] ?? '')), $ip);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $identifier = trim((string)($_POST['identifier'] ?? ''));
@@ -43,20 +41,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $row = $stmt->get_result()->fetch_assoc();
 
         $stored = (string)($row['password'] ?? '');
-        $valid  = $row && $stored !== '' && (
-            password_verify($password, $stored) || hash_equals($stored, $password)
-        );
+        $valid  = $row && verify_password_value($password, $stored);
 
         if (!$valid) {
-            $_SESSION['attempts'][] = $now;
+            login_record_failure($conn, $identifier, $ip);
+            audit_write($conn, 'login', 'login', 'gagal', ['identifier' => mb_substr($identifier, 0, 100)], ['employee_id' => $row['id'] ?? null, 'full_name' => $row['full_name'] ?? null]);
             $error = 'Email/kode karyawan atau password salah.';
         } elseif ((int)$row['is_active'] !== 1) {
             $error = 'Akun karyawan tidak aktif.';
         } elseif (!in_array(strtoupper((string)$row['department']), array_map('strtoupper', ADMIN_ALLOWED_DEPARTMENTS), true)) {
             $error = 'Akun ini tidak memiliki akses ke panel admin.';
         } else {
+            upgrade_password_hash($conn, (int)$row['id'], $password, $stored);
+            login_clear_failures($conn, $identifier);
             session_regenerate_id(true);
-            $_SESSION['attempts'] = [];
             $_SESSION['admin'] = [
                 'employee_id'   => (int)$row['id'],
                 'employee_code' => (string)$row['employee_code'],
@@ -66,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'position'      => (string)$row['position'],
                 'foto'          => foto_url($row['foto_profile'] ?? null),
             ];
+            audit_write($conn, 'login', 'login', 'berhasil', [], $_SESSION['admin']);
             header('Location: index');
             exit;
         }

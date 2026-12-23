@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $back = 'slip-gaji?tahun=' . $year . '&bulan=' . $month;
         }
     } catch (mysqli_sql_exception $ex) {
-        flash('error', 'Gagal memproses: ' . $ex->getMessage());
+        flash('error', 'Gagal memproses: ' . safe_err($ex));
     }
     redirect($back);
 }

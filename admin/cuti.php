@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : 'Pengajuan tidak ditemukan atau sudah diproses.');
         }
     } catch (mysqli_sql_exception $ex) {
-        flash('error', 'Gagal memproses: ' . $ex->getMessage());
+        flash('error', 'Gagal memproses: ' . safe_err($ex));
     }
     $back = 'cuti';
     if (!empty($_POST['back']) && preg_match('/^[a-z0-9_=&%.-]*$/i', $_POST['back'])) $back .= '?' . $_POST['back'];

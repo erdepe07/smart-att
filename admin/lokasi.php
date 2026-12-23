@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     } catch (mysqli_sql_exception $ex) {
-        flash('error', 'Gagal menyimpan: ' . $ex->getMessage());
+        flash('error', 'Gagal menyimpan: ' . safe_err($ex));
     }
     redirect('lokasi');
 }

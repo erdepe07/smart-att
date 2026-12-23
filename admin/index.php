@@ -18,8 +18,6 @@ $luar = (int)db_val($conn,
 $cutiPending = $pendVal === null ? 0 : (int)db_val($conn,
     "SELECT COUNT(*) FROM leave_requests WHERE approval_status = ?", 's', [$pendVal]);
 
-$hadirPct = $activeEmp > 0 ? round(($hadir / $activeEmp) * 100) : 0;
-
 // Tren 7 hari terakhir (karyawan unik yang absen masuk per hari)
 $from = date('Y-m-d', strtotime('-6 days'));
 $rows = db_all($conn,
@@ -52,33 +50,22 @@ $leaves = $pendVal === null ? [] : db_all($conn,
 
 page_start('Dashboard', 'dashboard');
 ?>
-<section class="sa-banner">
-    <div>
-        <h2>SmartAtt Workforce Command</h2>
-        <p>Presensi akurat berbasis GPS Geolocation, Face Recognition &amp; Liveness Detection dalam satu panel terpadu.</p>
-    </div>
-    <div class="sa-banner-pills">
-        <span class="sa-pill">Kehadiran <?= $hadirPct ?>% (<?= $hadir ?>/<?= $activeEmp ?>)</span>
-        <span class="sa-pill">GPS &amp; Face Liveness Aktif</span>
-    </div>
-</section>
-
 <section class="stats">
     <div class="stat"><span class="ic"><?= icon('users') ?></span><div><span>Karyawan aktif</span><b><?= $activeEmp ?></b></div></div>
     <div class="stat"><span class="ic ok"><?= icon('clock') ?></span><div><span>Sudah absen masuk</span><b><?= $hadir ?></b></div></div>
-    <div class="stat"><span class="ic cyan"><?= icon('clock') ?></span><div><span>Belum absen masuk</span><b><?= $belum ?></b></div></div>
+    <div class="stat"><span class="ic warn"><?= icon('clock') ?></span><div><span>Belum absen masuk</span><b><?= $belum ?></b></div></div>
     <div class="stat"><span class="ic bad"><?= icon('pin') ?></span><div><span>Absen di luar radius</span><b><?= $luar ?></b></div></div>
     <div class="stat"><span class="ic warn"><?= icon('calendar') ?></span><div><span>Cuti menunggu</span><b><?= $cutiPending ?></b></div></div>
 </section>
 
 <div class="grid-2">
     <section class="card">
-        <div class="card-head"><h3>Absen masuk 7 hari terakhir</h3><span class="sa-tag">karyawan unik per hari</span></div>
+        <div class="card-head"><h3>Absen masuk 7 hari terakhir</h3><span class="muted small">karyawan unik per hari</span></div>
         <div class="bars">
             <?php foreach ($trend as $t): ?>
                 <div class="col <?= $t['d'] === $today ? 'today' : '' ?>" title="<?= e(tgl($t['d'])) ?>">
                     <b><?= (int)$t['c'] ?></b>
-                    <i style="height:<?= max(3, round($t['c'] / $max * 100)) ?>%"></i>
+                    <i style="height:<?= max(2, round($t['c'] / $max * 100)) ?>%"></i>
                     <small><?= e($dayShort[(int)date('w', strtotime($t['d']))]) ?></small>
                 </div>
             <?php endforeach; ?>
@@ -91,7 +78,7 @@ page_start('Dashboard', 'dashboard');
             <div class="empty">Tidak ada pengajuan yang menunggu.</div>
         <?php else: ?>
             <?php foreach ($leaves as $l): ?>
-                <div class="sa-leave-row">
+                <div style="padding:9px 0;border-bottom:1px solid var(--line)">
                     <b><?= e($l['full_name']) ?></b>
                     <span class="sub muted small"><?= e(label($l['leave_type'])) ?> &middot; <?= e(tgl($l['start_date'])) ?> &ndash; <?= e(tgl($l['end_date'])) ?> (<?= e((string)$l['total_days']) ?> hari)</span>
                 </div>

@@ -127,8 +127,8 @@ if ($rawFoto !== '') {
         $normalizedFoto = $rawFoto;
     } else {
         $clean = ltrim($rawFoto, '/');
-        if (strncmp($clean, 'att/', 4) !== 0) {
-            $clean = 'att/' . $clean;
+        if (strncmp($clean, '/', 4) !== 0) {
+            $clean = '/' . $clean;
         }
         $normalizedFoto = $clean;
     }

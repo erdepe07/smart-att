@@ -82,11 +82,11 @@ function resolveUploadPrefix(): string {
     $rawPrefix = trim((string)(
         $_POST['path_prefix']
         ?? getenv('PROFILE_UPLOAD_PREFIX')
-        ?: 'att/uploads/profiles'
+        ?: '/uploads/profiles'
     ));
     $clean = trim(str_replace('\\', '/', $rawPrefix), '/');
     if ($clean === '' || str_contains($clean, '..')) {
-        return 'att/uploads/profiles';
+        return '/uploads/profiles';
     }
     return $clean;
 }
@@ -145,7 +145,7 @@ $stmt->execute();
 
 if (!empty($oldRow['foto_profile'])) {
     $oldRel = ltrim((string)$oldRow['foto_profile'], '/');
-    $oldWithoutAtt = (strncmp($oldRel, 'att/', 4) === 0) ? substr($oldRel, 4) : $oldRel;
+    $oldWithoutAtt = (strncmp($oldRel, '/', 4) === 0) ? substr($oldRel, 4) : $oldRel;
     $candidates = [
         __DIR__ . '/../' . $oldWithoutAtt,
         __DIR__ . '/../../' . $oldRel,

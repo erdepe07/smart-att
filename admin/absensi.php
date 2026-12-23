@@ -41,12 +41,12 @@ if (isset($_GET['export'])) {
     fputcsv($out, ['Waktu', 'Kode', 'Nama', 'Departemen', 'Tipe', 'Lokasi', 'Latitude', 'Longitude', 'Jarak (m)', 'Dalam radius', 'Liveness', 'Kemiripan wajah', 'Status', 'Perangkat', 'Catatan']);
     foreach ($all as $r) {
         fputcsv($out, [
-            $r['recorded_at'], $r['employee_code'], $r['full_name'], $r['department'],
-            label($r['attendance_type']), $r['visit_location_name'] ?: $r['location_name'],
+            $r['recorded_at'], csv_safe($r['employee_code']), csv_safe($r['full_name']), csv_safe($r['department']),
+            label($r['attendance_type']), csv_safe($r['visit_location_name'] ?: $r['location_name']),
             $r['latitude'], $r['longitude'], $r['distance_meters'],
             (int)$r['is_within_radius'] === 1 ? 'Ya' : 'Tidak',
             (int)$r['liveness_verified'] === 1 ? 'Ya' : 'Tidak', pct($r['face_similarity_score']),
-            label($r['status']), $r['device_info'], $r['notes'],
+            label($r['status']), csv_safe($r['device_info']), csv_safe($r['notes']),
         ]);
     }
     fclose($out);
