@@ -9,6 +9,7 @@ function icon(string $name): string {
         'pin'      => '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
         'calendar' => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
         'wallet'   => '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 11v4h-4a2 2 0 0 1 0-4h4z"/>',
+        'radio'    => '<path d="M4.9 19.1a10 10 0 0 1 0-14.2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/>',
         'menu'     => '<path d="M4 6h16M4 12h16M4 18h16"/>',
         'logout'   => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
         'plus'     => '<path d="M12 5v14M5 12h14"/>',
@@ -43,6 +44,7 @@ function page_start(string $title, string $active): void {
         ['jam-kerja', 'Jam Kerja', 'timer',    'jamkerja'],
         ['cuti',      'Cuti',      'calendar', 'cuti'],
         ['slip-gaji', 'Slip Gaji', 'wallet',   'slip'],
+        ['broadcast', 'Broadcast', 'radio',    'broadcast'],
         ['audit',     'Log Audit', 'shield',   'audit'],
     ];
     ?><!doctype html>

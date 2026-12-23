@@ -143,18 +143,26 @@ $stmt = $conn->prepare("UPDATE employees SET foto_profile = ?, updated_at = NOW(
 $stmt->bind_param("si", $relativePath, $employeeId);
 $stmt->execute();
 
+// Hapus foto lama (kegagalan membersihkan file lama TIDAK boleh menggagalkan unggahan)
 if (!empty($oldRow['foto_profile'])) {
-    $oldRel = ltrim((string)$oldRow['foto_profile'], '/');
-    $oldWithoutAtt = (strncmp($oldRel, '/', 4) === 0) ? substr($oldRel, 4) : $oldRel;
-    $candidates = [
-        __DIR__ . '/../' . $oldWithoutAtt,
-        __DIR__ . '/../../' . $oldRel,
-    ];
-    foreach ($candidates as $candidate) {
-        if (is_file($candidate) && realpath($candidate) !== realpath($fullPath)) {
+    try {
+        $oldRel = ltrim(str_replace('\\', '/', (string)$oldRow['foto_profile']), '/');
+        // Path di database bisa 'att/uploads/profiles/x.jpg' atau 'uploads/profiles/x.jpg'.
+        // Folder uploads selalu sejajar dengan folder api/, jadi cukup naik satu tingkat.
+        $oldWithoutAtt = (strncmp($oldRel, 'att/', 4) === 0) ? substr($oldRel, 4) : $oldRel;
+        $uploadsRoot = realpath(__DIR__ . '/../uploads');
+        $candidate = realpath(__DIR__ . '/../' . $oldWithoutAtt);
+        if (
+            strpos($oldRel, '..') === false
+            && $uploadsRoot !== false && $candidate !== false
+            && strncmp($candidate, $uploadsRoot . DIRECTORY_SEPARATOR, strlen($uploadsRoot) + 1) === 0
+            && is_file($candidate)
+            && $candidate !== realpath($fullPath)
+        ) {
             @unlink($candidate);
-            break;
         }
+    } catch (Throwable $e) {
+        error_log('[upload_profile_photo] gagal hapus foto lama: ' . $e->getMessage());
     }
 }
 

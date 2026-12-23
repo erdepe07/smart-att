@@ -34,7 +34,7 @@ svg{width:18px;height:18px;flex:none}
 .topbar h1{font-size:20px;letter-spacing:-.01em}
 .topbar .today{margin-left:auto;color:var(--muted);font-size:13px}
 .menu-btn,.scrim{display:none}
-.content{padding:24px 28px 40px;max-width:1280px}
+.content{padding:24px 28px 40px;max-width:none}
 
 /* komponen */
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}

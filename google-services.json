@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "773852653395",
+    "project_id": "siab-c97a9",
+    "storage_bucket": "siab-c97a9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:773852653395:android:ecd552387c59129c9b63a6",
+        "android_client_info": {
+          "package_name": "com.attendance.project.absensi_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDomu04L2TDFNjyexcFLYKV4x7FJz73DFE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:773852653395:android:912e4c841ffc68569b63a6",
+        "android_client_info": {
+          "package_name": "com.example.siab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDomu04L2TDFNjyexcFLYKV4x7FJz73DFE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:773852653395:android:175265b58c831eea9b63a6",
+        "android_client_info": {
+          "package_name": "com.mini.trx.catatan_keuangan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDomu04L2TDFNjyexcFLYKV4x7FJz73DFE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
